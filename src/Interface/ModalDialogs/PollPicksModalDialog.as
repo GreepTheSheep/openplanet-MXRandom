@@ -144,7 +144,7 @@ class PollPicksModalDialog : PicksModalDialog {
                     lastStep = step;
 
                     if (tiedOptions.Find(currentPicked) >= int(tiedOptions.Length - 1)) {
-                        currentPicked = 0;
+                        currentPicked = tiedOptions[0];
                     } else {
                         currentPicked = tiedOptions[tiedOptions.Find(currentPicked) + 1];
                     }
