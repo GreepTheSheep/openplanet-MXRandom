@@ -5,10 +5,12 @@ class PollPicksModalDialog : PicksModalDialog {
     Poll@ m_picksPoll;
     bool m_tied;
     bool m_closing;
+    int64 m_createdTime;
 
     PollPicksModalDialog(array<MX::MapInfo@> maps, Poll@ poll) {
         super(maps);
         m_size.y = 450;
+        m_createdTime = Time::Stamp;
 
         @m_picksPoll = poll;
         @RMC::currentPoll = this;
@@ -26,6 +28,14 @@ class PollPicksModalDialog : PicksModalDialog {
 
     bool get_HasStarted() override {
         return m_picksPoll.HasStarted;
+    }
+    
+    bool ShouldStartPoll() {
+        if (!PluginSettings::RMC_StartPollAutomatically) {
+            return false;
+        }
+        
+        return Time::Stamp > m_createdTime + PluginSettings::RMC_PollStartWaitingTime;
     }
 
     vec2 get_VoteCountSize()   { return VOTE_COUNT_SIZE * UI::GetScale(); }
@@ -97,7 +107,7 @@ class PollPicksModalDialog : PicksModalDialog {
 
     void RenderFooter() override {
         if (!m_picksPoll.HasStarted) {
-            if (UI::CenteredButton("Start Poll", 0.33f)) {
+            if (ShouldStartPoll() || UI::CenteredButton("Start Poll", 0.33f)) {
                 m_picksPoll.Start();
             }
         } else if (!m_picksPoll.HasEnded) {

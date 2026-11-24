@@ -90,6 +90,12 @@ namespace PluginSettings {
 
     [Setting hidden]
     bool RMC_FastRandomizer = false;
+    
+    [Setting hidden]
+    bool RMC_StartPollAutomatically = false;
+    
+    [Setting hidden]
+    uint RMC_PollStartWaitingTime = 5;
 
     [Setting hidden]
     Y_Alignment RMC_Y_Alignment = Y_Alignment::None;
@@ -121,6 +127,8 @@ namespace PluginSettings {
                 RMC_PollDuration = 15;
                 RMC_TwitchSubsOnly = false;
                 RMC_FastRandomizer = false;
+                RMC_StartPollAutomatically = false;
+                RMC_PollStartWaitingTime = 5;
                 RMC_PadNavigationPicks = false;
             }
 
@@ -150,6 +158,13 @@ namespace PluginSettings {
 
             RMC_FastRandomizer = UI::Checkbox("Fast poll tiebreaker", RMC_FastRandomizer);
             UI::SettingDescription("If enabled, the plugin will skip the animation when picking a random map from a tied poll");
+            
+            RMC_StartPollAutomatically = UI::Checkbox("Start polls automatically", RMC_StartPollAutomatically);
+            UI::SettingDescription("If enabled, polls will be started automatically.\n\nConfigure the waiting time with the \"Start waiting time\" setting.");
+
+            UI::SetNextItemWidth(300);
+            RMC_PollStartWaitingTime = UI::SliderUint("Start waiting time (seconds)", RMC_PollStartWaitingTime, 0, 30, "%d", UI::SliderFlags::AlwaysClamp);
+            UI::SettingDescription("How many seconds the plugin should wait before starting the poll automatically.\n\nSet to 0 to start them instantly.");
 
             UI::EndTabItem();
         }
