@@ -96,6 +96,9 @@ namespace PluginSettings {
 
     [Setting hidden]
     X_Alignment RMC_X_Alignment = X_Alignment::None;
+    
+    [Setting hidden]
+    int RMC_WindowMargin = 0;
 
     [Setting hidden]
     bool RMC_PadNavigationPicks = false;
@@ -172,6 +175,7 @@ namespace PluginSettings {
                 RMC_TagsLength = 1;
                 RMC_Y_Alignment = Y_Alignment::None;
                 RMC_X_Alignment = X_Alignment::None;
+                RMC_WindowMargin = 0;
             }
 
             HideWithGameUI = UI::Checkbox("Show/Hide with game UI", HideWithGameUI);
@@ -201,6 +205,10 @@ namespace PluginSettings {
 
                 UI::EndCombo();
             }
+
+            UI::SetNextItemWidth(300);
+            RMC_WindowMargin = UI::SliderInt("Window margin", RMC_WindowMargin, 0, 150, "%dpx", UI::SliderFlags::AlwaysClamp);
+            UI::SettingDescription("The margin there should be between the window and the screen borders, when using a window alignment.");
 
             UI::PaddedHeaderSeparator("Game modes");
 
