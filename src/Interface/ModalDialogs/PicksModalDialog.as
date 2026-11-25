@@ -181,7 +181,11 @@ class PicksModalDialog : ModalDialog {
                 }
             }
 
-            RenderCardOverlay(dl, pos, map);
+            if (PluginSettings::RMC_ShowFullPickInfo) {
+                RenderCardOverlay(dl, pos, map);
+            } else {
+                RenderCardPreview(dl, pos, map);    
+            }
         } else {
             RenderCardPreview(dl, pos, map);
         }

@@ -83,6 +83,9 @@ namespace PluginSettings {
 #endif
 
     [Setting hidden]
+    bool RMC_ShowFullPickInfo = true;
+    
+    [Setting hidden]
     int RMC_PollDuration = 15;
 
     [Setting hidden]
@@ -130,6 +133,7 @@ namespace PluginSettings {
                 RMC_StartPollAutomatically = false;
                 RMC_PollStartWaitingTime = 5;
                 RMC_PadNavigationPicks = false;
+                RMC_ShowFullPickInfo = true;
             }
 
             RMC_AutoSwitch = UI::Checkbox("Automatically switch map after getting the " + tostring(GoalMedal) + " medal", RMC_AutoSwitch);
@@ -144,6 +148,11 @@ namespace PluginSettings {
             RMC_PushLeaderboardResults = UI::Checkbox("Upload every RMC/RMS run to the leaderboard", RMC_PushLeaderboardResults);
             UI::SettingDescription("The leaderboard is available on https://flinkblog.de/RMC/");
 #endif
+
+            UI::PaddedHeaderSeparator("Map picks");
+            
+            RMC_ShowFullPickInfo = UI::Checkbox("Show extra map pick information on hover", RMC_ShowFullPickInfo);
+            UI::SettingDescription("If enabled, hovering a map pick will display extra information, like upload date, tags, author time, and more.");
 
             RMC_PadNavigationPicks = UI::Checkbox("Enable pad navigation for map picks", RMC_PadNavigationPicks);
             UI::SettingDescription("If enabled, map picks can be selected using a pad.\n\nNote: Inputs will still be sent to the game in the background.");
