@@ -208,13 +208,16 @@ class PicksModalDialog : ModalDialog {
 
         array<string> lines = {
             "by " + map.Username,
-            "AT: " + UI::FormatTime(map.AuthorTime, map.Type),
             "Uploaded: " + Time::FormatString("%F", map.UpdatedAtTimestamp),
             "Tags: " + map.TagsText
         };
+        
+        if (PluginSettings::RMC_IncludeRecordInfo) {
+            lines.InsertAt(1, "AT: " + UI::FormatTime(map.AuthorTime, map.Type));
+        }
 
 #if TMNEXT
-        if (map.Type == MapTypes::Race || map.Type == MapTypes::Stunt) {
+        if (PluginSettings::RMC_IncludeRecordInfo && (map.Type == MapTypes::Race || map.Type == MapTypes::Stunt)) {
             if ((map.AuthorBeaten || map.OnlineWRTime > -1) && map.OnlineRecordCount == 0) {
                 lines.InsertLast("Finishes: Unknown");
             } else {

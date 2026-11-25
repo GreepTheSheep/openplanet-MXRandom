@@ -89,6 +89,9 @@ namespace PluginSettings {
     bool RMC_DefaultFullInfo = false;
     
     [Setting hidden]
+    bool RMC_IncludeRecordInfo = true;
+
+    [Setting hidden]
     int RMC_PollDuration = 15;
 
     [Setting hidden]
@@ -138,6 +141,7 @@ namespace PluginSettings {
                 RMC_PadNavigationPicks = false;
                 RMC_ShowFullPickInfo = true;
                 RMC_DefaultFullInfo = false;
+                RMC_IncludeRecordInfo = true;
             }
 
             RMC_AutoSwitch = UI::Checkbox("Automatically switch map after getting the " + tostring(GoalMedal) + " medal", RMC_AutoSwitch);
@@ -162,6 +166,14 @@ namespace PluginSettings {
 
             RMC_DefaultFullInfo = UI::Checkbox("Display extra map pick information by default", RMC_DefaultFullInfo);
             UI::SettingDescription("If enabled, the extra map pick information is displayed without requiring to hover the map.\n\nHovering the pick will hide the information.");
+
+#if TMNEXT
+            RMC_IncludeRecordInfo = UI::Checkbox("Include AT, WR, and player count information", RMC_IncludeRecordInfo);
+            UI::SettingDescription("If enabled, the extra information will include the Author medal time, player count, and current World Record\n\nDisable for a more blind experience");
+#else
+            RMC_IncludeRecordInfo = UI::Checkbox("Include Author medal information", RMC_IncludeRecordInfo);
+            UI::SettingDescription("If enabled, the extra information will include the Author medal time\n\nDisable for a more blind experience");
+#endif
 
             UI::EndDisabled();
 

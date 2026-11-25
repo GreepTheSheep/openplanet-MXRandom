@@ -1021,7 +1021,7 @@ class RMC {
                 MX::MapInfo@ map = mapPicks[i];
 
                 yield();
-                BetterChat::SendChatMessage(tostring(i + 1) + " - " + map.toString() + " | " + UI::FormatTime(map.AuthorTime, map.Type) + " | " + map.TagsText);
+                BetterChat::SendChatMessage(tostring(i + 1) + " - " + map.toString() + (PluginSettings::RMC_IncludeRecordInfo ? (" | " + UI::FormatTime(map.AuthorTime, map.Type)) : "") + " | " + map.TagsText);
             }
         }
 #endif
