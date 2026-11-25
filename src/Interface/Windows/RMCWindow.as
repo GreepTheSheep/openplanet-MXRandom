@@ -38,7 +38,15 @@ class RMCWindow : Window {
             if (PluginSettings::RMC_Y_Alignment != Y_Alignment::None) {
                 pos.y = (screen.y - window.y) * int(PluginSettings::RMC_Y_Alignment - 1);
 
-                pos.y += (PluginSettings::RMC_Y_Alignment == Y_Alignment::Top ? PluginSettings::RMC_WindowMargin : -PluginSettings::RMC_WindowMargin);
+                if (PluginSettings::RMC_Y_Alignment == Y_Alignment::Top) {
+                    if (UI::IsOverlayShown()) {
+                        pos.y += Math::Max(PluginSettings::RMC_WindowMargin, openplanetBarSize.y);
+                    } else {
+                        pos.y += PluginSettings::RMC_WindowMargin;
+                    }
+                } else {
+                    pos.y -= PluginSettings::RMC_WindowMargin;
+                }
             }
 
             UI::SetWindowPos(pos);

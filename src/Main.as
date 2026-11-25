@@ -70,6 +70,12 @@ void Render() {
     RMC::RenderPollPreview();
 }
 
+vec2 openplanetBarSize;
+
+void RenderMenuMain() {
+    openplanetBarSize = UI::GetWindowSize();
+}
+
 UI::InputBlocking OnKeyPress(bool down, VirtualKey key) {
 #if TMNEXT
     if (!HAS_PERMISSIONS) return UI::InputBlocking::DoNothing;
