@@ -86,6 +86,9 @@ namespace PluginSettings {
     bool RMC_ShowFullPickInfo = true;
     
     [Setting hidden]
+    bool RMC_DefaultFullInfo = false;
+    
+    [Setting hidden]
     int RMC_PollDuration = 15;
 
     [Setting hidden]
@@ -134,6 +137,7 @@ namespace PluginSettings {
                 RMC_PollStartWaitingTime = 5;
                 RMC_PadNavigationPicks = false;
                 RMC_ShowFullPickInfo = true;
+                RMC_DefaultFullInfo = false;
             }
 
             RMC_AutoSwitch = UI::Checkbox("Automatically switch map after getting the " + tostring(GoalMedal) + " medal", RMC_AutoSwitch);
@@ -153,6 +157,13 @@ namespace PluginSettings {
             
             RMC_ShowFullPickInfo = UI::Checkbox("Show extra map pick information on hover", RMC_ShowFullPickInfo);
             UI::SettingDescription("If enabled, hovering a map pick will display extra information, like upload date, tags, author time, and more.");
+
+            UI::BeginDisabled(!RMC_ShowFullPickInfo);
+
+            RMC_DefaultFullInfo = UI::Checkbox("Display extra map pick information by default", RMC_DefaultFullInfo);
+            UI::SettingDescription("If enabled, the extra map pick information is displayed without requiring to hover the map.\n\nHovering the pick will hide the information.");
+
+            UI::EndDisabled();
 
             RMC_PadNavigationPicks = UI::Checkbox("Enable pad navigation for map picks", RMC_PadNavigationPicks);
             UI::SettingDescription("If enabled, map picks can be selected using a pad.\n\nNote: Inputs will still be sent to the game in the background.");
