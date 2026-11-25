@@ -741,6 +741,7 @@ class RMT : RMC {
                     RMTPlayerScore@ playerScored = GetPlayerScore(playerGotGoal);
                     playerScored.AddGoal();
                     m_playerScores.SortDesc();
+                    IsPaused = true;
                     GotGoalMedalNotification();
                     startnew(CoroutineFunc(SwitchMap));
                 } else if (!GotBelowMedal && ModeHasBelowMedal && bestPB.time <= BelowGoalTime) {

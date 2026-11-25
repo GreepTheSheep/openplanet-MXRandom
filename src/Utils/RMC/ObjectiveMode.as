@@ -113,7 +113,9 @@ class RMObjective : RMC {
             if (PluginSettings::RMC_AutoSwitch) {
                 UI::ShowNotification("\\$071" + Icons::Trophy + " You got the " + tostring(RunConfig.GoalMedal) + " medal!", "We're searching for another map...");
                 startnew(CoroutineFunc(SwitchMap));
-            } else UI::ShowNotification("\\$071" + Icons::Trophy + " You got the " + tostring(RunConfig.GoalMedal) + " medal!", "Select 'Next map' to change the map");
+            } else {
+                UI::ShowNotification("\\$071" + Icons::Trophy + " You got the " + tostring(RunConfig.GoalMedal) + " medal!", "Select 'Next map' to change the map");
+            }
         }
     }
 
@@ -193,6 +195,7 @@ class RMObjective : RMC {
 
                     if ((!inverse && score <= GoalTime) || (inverse && score >= GoalTime)) {
                         GoalMedalCount++;
+                        IsPaused = true;
                         GotGoalMedalNotification();
                         GotGoalMedal = true;
                         currentMap.SetStats(RMC::MapResult::Medal, TimeLeft, TimeSpentMap, PBOnMap);

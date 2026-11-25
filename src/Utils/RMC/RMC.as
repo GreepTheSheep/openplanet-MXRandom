@@ -656,14 +656,14 @@ class RMC {
 
     void RenderPlayingButtons() {
         if (InCurrentMap()) {
-            PausePlayButton();
-            UI::SameLine();
-            SkipButtons();
-
-            BrokenSkipButton();
-
             if (!PluginSettings::RMC_AutoSwitch && GotGoalMedal) {
                 NextMapButton();
+            } else {
+                PausePlayButton();
+                UI::SameLine();
+                SkipButtons();
+
+                BrokenSkipButton();
             }
 
             if (IS_DEV_MODE) {
@@ -758,7 +758,11 @@ class RMC {
 
         if (GotBelowMedal && GotGoalMedal) GotBelowMedal = false;
         if (GotBelowMedal) GotBelowGoalMedalNotification();
-        if (GotGoalMedal) GotGoalMedalNotification();
+
+        if (GotGoalMedal) {
+            IsPaused = true;
+            GotGoalMedalNotification();
+        }
 
         startnew(CoroutineFunc(TimerYield));
         startnew(CoroutineFunc(PbLoop));
@@ -789,7 +793,9 @@ class RMC {
         if (PluginSettings::RMC_AutoSwitch) {
             UI::ShowNotification("\\$071" + Icons::Trophy + " You got the " + tostring(RunConfig.GoalMedal) + " medal!", "We're searching for another map...");
             startnew(CoroutineFunc(SwitchMap));
-        } else UI::ShowNotification("\\$071" + Icons::Trophy + " You got the " + tostring(RunConfig.GoalMedal) + " medal!", "Select 'Next map' to change the map");
+        } else {
+            UI::ShowNotification("\\$071" + Icons::Trophy + " You got the " + tostring(RunConfig.GoalMedal) + " medal!", "Select 'Next map' to change the map");
+        }
     }
 
     void GotBelowGoalMedalNotification() {
@@ -910,6 +916,7 @@ class RMC {
 
                     if ((!inverse && score <= GoalTime) || (inverse && score >= GoalTime)) {
                         GoalMedalCount++;
+                        IsPaused = true;
                         GotGoalMedalNotification();
                         currentMap.SetStats(RMC::MapResult::Medal, TimeLeft, TimeSpentMap, PBOnMap);
                         GotGoalMedal = true;

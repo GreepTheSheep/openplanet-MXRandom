@@ -92,7 +92,6 @@ class RMS : RMC {
         if (UI::GreenButton(Icons::Play + " Next map")) {
             Log::Trace("RMS: Next map");
             UI::ShowNotification("Please wait...");
-            TimeLeft += (RunConfig.RMS_TimeBack * 60 * 1000);
             startnew(CoroutineFunc(SwitchMap));
         }
 
@@ -102,7 +101,10 @@ class RMS : RMC {
     void StartTimer() override {
         IsRunning = true;
 
-        if (GotGoalMedal) GotGoalMedalNotification();
+        if (GotGoalMedal) {
+            IsPaused = true;
+            GotGoalMedalNotification();
+        }
 
         startnew(CoroutineFunc(TimerYield));
         startnew(CoroutineFunc(PbLoop));
@@ -128,11 +130,14 @@ class RMS : RMC {
 
     void GotGoalMedalNotification() override {
         Log::Trace("RMS: Got the " + tostring(RunConfig.GoalMedal) + " medal!");
+        TimeLeft += (RunConfig.RMS_TimeBack * 60 * 1000);
+
         if (PluginSettings::RMC_AutoSwitch) {
             UI::ShowNotification("\\$071" + Icons::Trophy + " You got the " + tostring(RunConfig.GoalMedal) + " medal!", "We're searching for another map...");
-            TimeLeft += (RunConfig.RMS_TimeBack * 60 * 1000);
             startnew(CoroutineFunc(SwitchMap));
-        } else UI::ShowNotification("\\$071" + Icons::Trophy + " You got the " + tostring(RunConfig.GoalMedal) + " medal!", "Select 'Next map' to change the map");
+        } else {
+            UI::ShowNotification("\\$071" + Icons::Trophy + " You got the " + tostring(RunConfig.GoalMedal) + " medal!", "Select 'Next map' to change the map");
+        }
     }
 
     void GotBelowGoalMedalNotification() override {}
