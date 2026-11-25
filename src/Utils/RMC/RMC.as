@@ -303,6 +303,11 @@ class RMC {
         }
 
         Log::Trace("[ReturnToMap] Back to current map!");
+        
+        if (GotGoalMedal || IsMapInvalidated) {
+            return;
+        }
+
         Log::Trace("[ReturnToMap] Waiting for player to be ready.");
 
         while (!TM::IsPlayerReady()) {
