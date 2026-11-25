@@ -140,7 +140,6 @@ class Poll {
     }
 
     void AddVote(string _message, const string &in user) {
-
         _message = _message.Trim();
 
         if (_message == "" || _message.Length > 1 || user == "") {

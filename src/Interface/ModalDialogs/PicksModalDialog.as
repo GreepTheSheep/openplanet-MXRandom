@@ -97,7 +97,7 @@ class PicksModalDialog : ModalDialog {
     }
     
     bool get_HasStarted() {
-        return false;
+        return true;
     }
 
     vec2  get_CardSize()    { return THUMBNAIL_SIZE * UI::GetScale(); }

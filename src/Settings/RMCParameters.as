@@ -105,6 +105,9 @@ namespace PluginSettings {
     
     [Setting hidden]
     uint RMC_PollStartWaitingTime = 5;
+    
+    [Setting hidden]
+    bool RMC_TwitchSendMessages = false;
 
     [Setting hidden]
     Y_Alignment RMC_Y_Alignment = Y_Alignment::None;
@@ -142,6 +145,7 @@ namespace PluginSettings {
                 RMC_ShowFullPickInfo = true;
                 RMC_DefaultFullInfo = false;
                 RMC_IncludeRecordInfo = true;
+                RMC_TwitchSendMessages = false;
             }
 
             RMC_AutoSwitch = UI::Checkbox("Automatically switch map after getting the " + tostring(GoalMedal) + " medal", RMC_AutoSwitch);
@@ -197,6 +201,17 @@ namespace PluginSettings {
             UI::SetNextItemWidth(300);
             RMC_PollStartWaitingTime = UI::SliderUint("Start waiting time (seconds)", RMC_PollStartWaitingTime, 0, 30, "%d", UI::SliderFlags::AlwaysClamp);
             UI::SettingDescription("How many seconds the plugin should wait before starting the poll automatically.\n\nSet to 0 to start them instantly.");
+
+#if DEPENDENCY_TWITCHBASE
+            RMC_TwitchSendMessages = UI::Checkbox("Send poll updates to Twitch chat", RMC_TwitchSendMessages);
+            UI::SettingDescription("If enabled, the plugin will send messages to the chat when the Twitch poll starts and ends. Only useful with the \"Twitch votes\" run setting.\n\nNote: Messages will be sent to the account logged in to Twitch Base.");
+#else
+            UI::BeginDisabled();
+            UI::Checkbox("Send poll updates to Twitch chat", false);
+            UI::EndDisabled();
+
+            UI::SettingDescription("If enabled, the plugin will send messages to the chat when the Twitch poll starts and ends. Only useful with the \"Twitch votes\" run setting.\n\nInstall Twitch Base to use this setting.");
+#endif
 
             UI::EndTabItem();
         }

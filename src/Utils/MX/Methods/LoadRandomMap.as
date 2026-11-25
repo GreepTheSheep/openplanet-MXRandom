@@ -92,7 +92,6 @@ namespace MX {
                 return null;
             }
 
-
             if (runConfig.FilterLowEffort && IsMapLowEffort(map)) {
                 Log::Warn("[GetRandomMap] Map is most likely low effort, skipping...");
                 return null;

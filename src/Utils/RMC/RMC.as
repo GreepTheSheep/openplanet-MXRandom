@@ -1009,12 +1009,12 @@ class RMC {
 
         Renderables::Add(picksDialog);
 
+        while (!picksDialog.HasStarted) {
+            yield();
+        }
+
 #if TMNEXT && DEPENDENCY_BETTERCHAT
         if (Mode == RMC::GameMode::Together && RunConfig.PlayersPicks) {
-            while (!picksDialog.HasStarted) {
-                yield();
-            }
-
             BetterChat::SendChatMessage(Icons::Users + " Starting poll for the next map, send 1-" + mapPicks.Length + " to vote. Poll ends in " + PluginSettings::RMC_PollDuration + " seconds!");
 
             for (uint i = 0; i < mapPicks.Length; i++) {
@@ -1026,9 +1026,21 @@ class RMC {
         }
 #endif
 
+#if DEPENDENCY_TWITCHBASE
+        if (PluginSettings::RMC_TwitchSendMessages && RunConfig.TwitchPicks && Twitch::UsernameChecked()) {
+            Twitch::SendMessage(Twitch::GetUsername(), "Starting poll for the next map, send 1-" + mapPicks.Length + " to vote. Poll ends in " + PluginSettings::RMC_PollDuration + " seconds!");
+        }
+#endif
+
         while (!picksDialog.HasPicked) {
             yield();
         }
+
+#if DEPENDENCY_TWITCHBASE
+        if (PluginSettings::RMC_TwitchSendMessages && RunConfig.TwitchPicks && Twitch::UsernameChecked() && picksDialog.picked !is null) {
+            Twitch::SendMessage(Twitch::GetUsername(), "Poll has ended! Winner: " + picksDialog.picked.toString());
+        }
+#endif
 
         return picksDialog.picked;
     }

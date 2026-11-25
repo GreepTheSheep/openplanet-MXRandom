@@ -48,7 +48,6 @@ namespace Date {
         return Time::ParseFormatString('%F %T', date);
     }
 
-
     string FormatISO(const string &in isoDate, const string &in format) {
         try {
             int timestamp = Time::ParseFormatString('%FT%T', isoDate);

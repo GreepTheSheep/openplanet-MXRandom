@@ -220,8 +220,6 @@ class RMT : RMC {
             MXNadeoServicesGlobal::ClubRoomSetCountdownTimer(RMTRoom, 0);
         }
 
-
-
         MX::MapInfo@ picked = RMC::PickMap();
 
 #if DEPENDENCY_BETTERCHAT
