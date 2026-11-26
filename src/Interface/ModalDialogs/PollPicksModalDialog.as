@@ -179,7 +179,7 @@ class PollPicksModalDialog : PicksModalDialog {
             yPos += int(openplanetBarSize.y);
         }
 
-        UI::SetNextWindowPos(int(Display::GetWidth() / UI::GetScale() / 2), yPos, UI::Cond::Always, .5);
+        UI::SetNextWindowPos(int(Display::GetWidth() / UI::GetScale() / 2), int(yPos / UI::GetScale()), UI::Cond::Always, .5);
         UI::SetNextWindowSize(previewWidth, 110, UI::Cond::Always);
 
         UI::Begin("PoolPreview", UI::WindowFlags::NoTitleBar | UI::WindowFlags::NoResize | UI::WindowFlags::NoMove | UI::WindowFlags::NoScrollbar);
