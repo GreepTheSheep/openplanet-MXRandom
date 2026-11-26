@@ -18,6 +18,7 @@ class PicksModalDialog : ModalDialog {
     MX::MapInfo@ picked;
     array<MX::MapInfo@> options;
     bool HasPicked;
+    CachedImage@ displayThumb;
 
     PicksModalDialog(array<MX::MapInfo@> maps) {
         super("Choose a map##PickMaps" + Time::Now);
@@ -113,7 +114,9 @@ class PicksModalDialog : ModalDialog {
     float get_LineSpacing() { return LINE_SPACING * PICKS_UI_SCALE * UI::GetScale(); }
 
     void RenderDialog() override {
-        auto dl = UI::GetWindowDrawList();
+        if (displayThumb !is null && (UI::IsMouseClicked(UI::MouseButton::Left) || UI::IsMouseClicked(UI::MouseButton::Right))) {
+            @displayThumb = null;
+        }
 
         if (UI::BeginTable("MapGrid", options.Length, UI::TableFlags::SizingStretchSame)) {
             RenderMapGrid();
@@ -131,6 +134,37 @@ class PicksModalDialog : ModalDialog {
         if (HasPicked) {
             Close();
         }
+
+        if (displayThumb !is null) {
+            RenderSelectedThumbnail();
+        }
+    }
+    
+    void RenderSelectedThumbnail() {
+        if (displayThumb is null || displayThumb.m_texture is null) {
+            return;
+        }
+
+        vec2 screen = Display::GetSize();
+        
+        if (screen.x <= 100 || screen.y <= 100) {
+            return;
+        }
+
+        vec2 size = vec2(screen.y * .75);
+        float scale = UI::GetScale();
+
+        // only scale the image for smaller UI scales, 75% is good enough at higher ones
+        if (scale < 1.0) {
+            size *= scale;
+        }
+
+        vec2 pos = (screen - size) / 2;
+
+        auto dl = UI::GetForegroundDrawList();
+
+        dl.AddImage(displayThumb.m_texture, pos, size);
+        dl.AddRect(vec4(pos, size), vec4(.15, .15, .15, 1), 0, 6 * PICKS_UI_SCALE);
     }
 
     void RenderMapGrid() {
@@ -180,9 +214,11 @@ class PicksModalDialog : ModalDialog {
                     HasPicked = true;
                 } else if (UI::IsItemClicked()) {
                     @picked = map;
-                } else if (map == picked && UI::IsItemClicked(UI::MouseButton::Right)) {
-                    @picked = null;
                 }
+            }
+
+            if (map.Thumbnail !is null && map.Thumbnail.m_texture !is null && UI::IsItemClicked(UI::MouseButton::Right)) {
+                @displayThumb = map.Thumbnail;
             }
 
             if (PluginSettings::RMC_ShowFullPickInfo && !PluginSettings::RMC_DefaultFullInfo) {
