@@ -9,7 +9,7 @@ class PollPicksModalDialog : PicksModalDialog {
 
     PollPicksModalDialog(array<MX::MapInfo@> maps, Poll@ poll) {
         super(maps);
-        m_size.y = 450;
+        m_size.y = 450 * PICKS_UI_SCALE;
         m_createdTime = Time::Stamp;
 
         @m_picksPoll = poll;
@@ -38,8 +38,8 @@ class PollPicksModalDialog : PicksModalDialog {
         return Time::Stamp > m_createdTime + PluginSettings::RMC_PollStartWaitingTime;
     }
 
-    vec2 get_VoteCountSize()   { return VOTE_COUNT_SIZE * UI::GetScale(); }
-    vec2 get_VotePreviewSize() { return VOTE_PREVIEW_SIZE * UI::GetScale(); }
+    vec2 get_VoteCountSize()   { return VOTE_COUNT_SIZE * PICKS_UI_SCALE * UI::GetScale(); }
+    vec2 get_VotePreviewSize() { return VOTE_PREVIEW_SIZE * PICKS_UI_SCALE * UI::GetScale(); }
 
     void RenderMapGrid() override {
         PicksModalDialog::RenderMapGrid();
@@ -180,11 +180,11 @@ class PollPicksModalDialog : PicksModalDialog {
         }
 
         UI::SetNextWindowPos(int(Display::GetWidth() / UI::GetScale() / 2), int(yPos / UI::GetScale()), UI::Cond::Always, .5);
-        UI::SetNextWindowSize(previewWidth, 110, UI::Cond::Always);
+        UI::SetNextWindowSize(int(previewWidth * PICKS_UI_SCALE), int(110 * PICKS_UI_SCALE), UI::Cond::Always);
 
         UI::Begin("PoolPreview", UI::WindowFlags::NoTitleBar | UI::WindowFlags::NoResize | UI::WindowFlags::NoMove | UI::WindowFlags::NoScrollbar);
 
-        UI::PushFontSize(20);
+        UI::PushFontSize(20 * PICKS_UI_SCALE);
         vec2 openButton = UI::MeasureButton("Open");
         UI::PopFontSize();
 
@@ -196,7 +196,7 @@ class PollPicksModalDialog : PicksModalDialog {
                 UI::EndTable();
             }
         } else {
-            UI::PushFontSize(20);
+            UI::PushFontSize(20 * PICKS_UI_SCALE);
 
             vec2 textDimensions = UI::MeasureString(Icons::Map + " Text");
             vec2 region = UI::GetContentRegionAvail();
@@ -208,12 +208,11 @@ class PollPicksModalDialog : PicksModalDialog {
             UI::PopFontSize();
         }
 
-
         vec2 region = UI::GetContentRegionAvail();
 
         UI::VPadding(int(region.y - openButton.y - itemSpacing));
 
-        UI::PushFontSize(20);
+        UI::PushFontSize(20 * PICKS_UI_SCALE);
 
         if (UI::CenteredButton("Open")) {
             Open();

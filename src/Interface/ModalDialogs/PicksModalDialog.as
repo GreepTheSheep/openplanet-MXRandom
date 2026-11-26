@@ -10,16 +10,20 @@ const vec4 BG_GREY    = vec4(.13, .13, .13, 1);
 const vec4 BG_BLACK   = vec4(0, 0, 0, .85);
 const vec4 LINE_GREEN = vec4(.6, 1, .6, 1);
 
+// this works as a scale for the picks UI, to avoid changing all the original values
+// sadly it can't be a setting because modals don't like when you change their size
+const float PICKS_UI_SCALE = 1.1;
+
 class PicksModalDialog : ModalDialog {
     MX::MapInfo@ picked;
     array<MX::MapInfo@> options;
     bool HasPicked;
 
     PicksModalDialog(array<MX::MapInfo@> maps) {
-        super("Choose a map##PickMaps");
+        super("Choose a map##PickMaps" + Time::Now);
         options = maps;
         float width = (THUMBNAIL_SIZE.x * maps.Length) + 50;
-        m_size = vec2(width, 400);
+        m_size = vec2(width, 400) * PICKS_UI_SCALE;
         startnew(CoroutineFunc(PadLoop));
     }
 
@@ -100,13 +104,13 @@ class PicksModalDialog : ModalDialog {
         return true;
     }
 
-    vec2  get_CardSize()    { return THUMBNAIL_SIZE * UI::GetScale(); }
+    vec2  get_CardSize()    { return THUMBNAIL_SIZE * PICKS_UI_SCALE * UI::GetScale(); }
     vec2  get_PreviewSize() { return CardSize - vec2(0, CardSize.y * 0.8); }
     float get_WrapSize()    { return CardSize.x - (Padding.x * 2); }
-    vec2  get_Padding()     { return PADDING_SIZE * UI::GetScale(); }
-    float get_TitleSize()   { return TITLE_SIZE * UI::GetScale(); }
-    float get_TextSize()    { return TEXT_SIZE * UI::GetScale(); }
-    float get_LineSpacing() { return LINE_SPACING * UI::GetScale(); }
+    vec2  get_Padding()     { return PADDING_SIZE * PICKS_UI_SCALE * UI::GetScale(); }
+    float get_TitleSize()   { return TITLE_SIZE * PICKS_UI_SCALE * UI::GetScale(); }
+    float get_TextSize()    { return TEXT_SIZE * PICKS_UI_SCALE * UI::GetScale(); }
+    float get_LineSpacing() { return LINE_SPACING * PICKS_UI_SCALE * UI::GetScale(); }
 
     void RenderDialog() override {
         auto dl = UI::GetWindowDrawList();
@@ -118,7 +122,7 @@ class PicksModalDialog : ModalDialog {
 
         UI::VPadding(int(LineSpacing));
 
-        UI::PushFontSize(28);
+        UI::PushFontSize(28 * PICKS_UI_SCALE);
 
         RenderFooter();
 
@@ -193,7 +197,7 @@ class PicksModalDialog : ModalDialog {
         }
 
         if (map == picked) {
-            dl.AddRect(vec4(pos, CardSize), LINE_GREEN, 0, 4);
+            dl.AddRect(vec4(pos, CardSize), LINE_GREEN, 0, 4 * PICKS_UI_SCALE);
         }
     }
 
