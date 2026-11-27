@@ -9,9 +9,6 @@ class StatsWindow : Window {
     }
 
     void LoadStats(ref@ runData) {
-        m_loadingStats = true;
-        StatsView::ResetFilters();
-
         try {
             auto data = cast<Json::Value>(runData);
 
@@ -21,6 +18,14 @@ class StatsWindow : Window {
                 m_loadingStats = false;
                 return;
             }
+
+            // avoid loading the same data again
+            if (m_runStats !is null && data.Get("PlayedAt", 0) == m_runStats.Timestamp) {
+                return;
+            }
+
+            m_loadingStats = true;
+            StatsView::ResetFilters();
 
             @m_runStats = RunStatistics(data);
             m_focusTab = true;
