@@ -5,6 +5,7 @@ class RunSettings {
     int FreeSkips;
     int RMO_Goal;
     int RMS_TimeBack;
+    int Vetoes;
     bool CustomSearchFilters;
     bool InvalidateGhosts;
     bool UseNoRespawnTime;
@@ -34,6 +35,7 @@ class RunSettings {
         FilterUntagged      = PluginSettings::FilterUntagged;
         MapPicks            = PluginSettings::MapPicks;
         TwitchPicks         = PluginSettings::TwitchPicks;
+        Vetoes              = PluginSettings::Vetoes;
 
         switch (mode) {
             case RMC::GameMode::Challenge:
@@ -80,6 +82,7 @@ class RunSettings {
         MapPicks            = json.Get("MapPicks", false);
         TwitchPicks         = json.Get("TwitchPicks", false);
         PlayersPicks        = json.Get("PlayersPicks", false);
+        Vetoes              = json.Get("Vetoes", 0);
     }
 
     Json::Value ToJson() {
@@ -103,6 +106,7 @@ class RunSettings {
         json["FreeSkips"]           = FreeSkips;
         json["RMS_TimeBack"]        = RMS_TimeBack;
         json["RMO_Goal"]            = RMO_Goal;
+        json["Vetoes"]              = Vetoes;
 
         return json;
     }

@@ -71,6 +71,7 @@ namespace DebugView {
             UI::Text("ModeHasBelowMedal: " + run.ModeHasBelowMedal);
             UI::Text("RenderButtons: " + run.RenderButtons);
             UI::Text("IsRunValid: " + run.IsRunValid);
+            UI::Text("VetoesUsed:" + run.VetoesUsed);
         }
     }
 

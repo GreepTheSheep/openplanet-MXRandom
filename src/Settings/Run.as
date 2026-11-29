@@ -7,6 +7,7 @@ namespace PluginSettings {
     const int _DEFAULT_MAX_TIMER                = 15;
     const int _DEFAULT_TIME_BACK                = 3;
     const int _DEFAULT_GOAL                     = 5;
+    const int _DEFAULT_VETOES                   = 1;
     const bool _DEFAULT_SEARCH_FILTERS          = false;
     const bool _DEFAULT_SKIP_GHOSTS             = true;
     const bool _DEFAULT_USE_NO_RESPAWN          = false;
@@ -85,6 +86,9 @@ namespace PluginSettings {
 
     [Setting hidden]
     bool _PlayersPicks = _DEFAULT_PLAYERS_PICKS;
+    
+    [Setting hidden]
+    int _Vetoes = _DEFAULT_VETOES;
 
     void ResetRMCSettings() {
         SelectedCategory     = _DEFAULT_CATEGORY;
@@ -109,6 +113,7 @@ namespace PluginSettings {
         _MapPicks            = _DEFAULT_MAP_PICKS;
         _TwitchPicks         = _DEFAULT_TWITCH_PICKS;
         _PlayersPicks        = _DEFAULT_PLAYERS_PICKS;
+        _Vetoes              = _DEFAULT_VETOES;
     }
 
     Medals get_GoalMedal() {
@@ -406,6 +411,20 @@ namespace PluginSettings {
     void set_PlayersPicks(bool i) {
         if (SelectedCategory == RMC::Category::Custom) {
             _PlayersPicks = i;
+        }
+    }
+    
+    int get_Vetoes() {
+        if (SelectedCategory != RMC::Category::Custom) {
+            return 0;
+        }
+        
+        return _Vetoes;
+    }
+    
+    void set_Vetoes(int i) {
+        if (SelectedCategory == RMC::Category::Custom) {
+            _Vetoes = Math::Clamp(i, 1, 60);
         }
     }
 }

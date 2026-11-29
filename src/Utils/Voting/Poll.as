@@ -4,6 +4,7 @@ class Poll {
     uint m_duration;
     dictionary m_voters;
     bool m_started;
+    int m_vetoedOption = -1;
 
     Poll(int optionsCount, uint duration = PluginSettings::RMC_PollDuration) {
         m_votes.Resize(optionsCount);
@@ -43,6 +44,14 @@ class Poll {
     uint get_OptionsCount() {
         return m_votes.Length;
     }
+    
+    bool get_HasVetoed() {
+        return m_vetoedOption > -1;
+    }
+    
+    int get_VetoedOption() {
+        return m_vetoedOption;
+    }
 
     uint VoteCount() {
         return m_voters.GetSize();
@@ -69,6 +78,10 @@ class Poll {
         uint winnerCount = 0;
 
         for (uint i = 0; i < m_votes.Length; i++) {
+            if (int(i) == m_vetoedOption) {
+                continue;
+            }
+
             if (m_votes[i].Length > winnerCount) {
                 index = i;
                 winnerCount = m_votes[i].Length;
@@ -103,7 +116,7 @@ class Poll {
     }
 
     bool HasTied() {
-        if (m_votes.Length < 2 || m_voters.GetSize() == 1) {
+        if (m_votes.Length < 2 || (!HasVetoed && m_voters.GetSize() == 1) || (HasVetoed && m_votes.Length < 3)) {
             return false;
         }
 
@@ -114,6 +127,10 @@ class Poll {
         array<int> optionsCounts;
 
         for (uint i = 0; i < m_votes.Length; i++) {
+            if (int(i) == m_vetoedOption) {
+                continue;
+            }
+
             optionsCounts.InsertLast(m_votes[i].Length);
         }
 
@@ -127,6 +144,10 @@ class Poll {
         uint highestCount = 0;
 
         for (uint i = 0; i < m_votes.Length; i++) {
+            if (int(i) == m_vetoedOption) {
+                continue;
+            }
+
             if (m_votes[i].Length > highestCount) {
                 indexes.RemoveRange(0, indexes.Length);
                 indexes.InsertLast(i);
@@ -178,5 +199,13 @@ class Poll {
                 return a.ToLower() < b.ToLower();
             });
         }
+    }
+    
+    void VetoPick(int index) {
+        if (index >= int(m_votes.Length) || index < 0) {
+            return;
+        }
+        
+        m_vetoedOption = index;
     }
 }

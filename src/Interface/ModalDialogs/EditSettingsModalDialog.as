@@ -155,6 +155,13 @@ class EditSettingsModalDialog : ModalDialog {
                     UI::EndDisabled();
                 }
 #endif
+
+                if (m_settings.TwitchPicks || m_settings.PlayersPicks) {
+                    UI::PaddedHeaderSeparator("Map picks");
+                    UI::SetItemText(Icons::Gavel + " Vetoes: ", 250);
+                    m_settings.Vetoes = UI::InputInt("##Vetoes", m_settings.Vetoes);
+                    UI::SetItemTooltip("Map picks vetoes available per run.\n\nA veto allows you to block the poll winner map, picking 2nd place instead.");
+                }
             }
 
             UI::PopFontSize();

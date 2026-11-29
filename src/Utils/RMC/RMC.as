@@ -34,6 +34,8 @@ class RMC {
     bool CancelledRun = false;
     bool UnpauseOnExit = false;
     bool UserEndedRun = false; // Check if the user has clicked on "Stop..." button
+    
+    int VetoesUsed = 0;
 
     string get_ModeName() {
         return "Random Map Challenge";
@@ -57,10 +59,9 @@ class RMC {
         FreeSkipsUsed = save["FreeSkipsUsed"];
         TimeLeft = save["TimeLeft"];
         TotalTime = save["TotalTime"];
-
-        if (save.HasKey("IsMapInvalidated")) {
-            IsMapInvalidated = bool(save["IsMapInvalidated"]);
-        }
+        
+        IsMapInvalidated = save.Get("IsMapInvalidated", false);
+        VetoesUsed = save.Get("VetoesUsed", 0);
 
         if (save.HasKey("PlayedMaps")) {
             Json::Value@ saveMaps = save["PlayedMaps"];
@@ -195,6 +196,7 @@ class RMC {
         TimeLeft = TimeLimit;
         TotalTime = 0;
         FreeSkipsUsed = 0;
+        VetoesUsed = 0;
         playedMaps.RemoveRange(0, playedMaps.Length);
 
         DataManager::RemoveCurrentSaveFile();
@@ -259,6 +261,7 @@ class RMC {
         json["Settings"] = RunConfig.ToJson();
         json["IsMapInvalidated"] = IsMapInvalidated;
         json["GameMode"] = this.Mode;
+        json["VetoesUsed"] = VetoesUsed;
 
         Json::Value mapsArray = Json::Array();
         for (uint i = 0; i < playedMaps.Length; i++) {
@@ -997,13 +1000,13 @@ class RMC {
 #if DEPENDENCY_TWITCHBASE
         if (RunConfig.TwitchPicks) {
             TwitchPoll@ poll = TwitchPoll(mapPicks.Length, PluginSettings::RMC_PollDuration);
-            @picksDialog = PollPicksModalDialog(mapPicks, poll);
+            @picksDialog = PollPicksModalDialog(mapPicks, poll, RunConfig.Vetoes > VetoesUsed);
         }
 #endif
 #if TMNEXT && DEPENDENCY_BETTERCHAT
         if (Mode == RMC::GameMode::Together && RunConfig.PlayersPicks) {
             GamePoll@ poll = GamePoll(mapPicks.Length, PluginSettings::RMC_PollDuration);
-            @picksDialog = PollPicksModalDialog(mapPicks, poll);
+            @picksDialog = PollPicksModalDialog(mapPicks, poll, RunConfig.Vetoes > VetoesUsed);
         }
 #endif
 
@@ -1032,8 +1035,26 @@ class RMC {
         }
 #endif
 
+        bool notifiedVeto = false;
+
         while (!picksDialog.HasPicked) {
             yield();
+            
+            if (picksDialog.HasVetoedMap && !notifiedVeto) {
+                notifiedVeto = true;
+                VetoesUsed++;
+                
+#if DEPENDENCY_TWITCHBASE
+                if (PluginSettings::RMC_TwitchSendMessages && RunConfig.TwitchPicks && Twitch::UsernameChecked()) {
+                    Twitch::SendMessage(Twitch::GetUsername(), "Poll winner has been vetoed by " + Twitch::GetUsername() + "! Picking 2nd place");
+                }
+#endif
+#if TMNEXT && DEPENDENCY_BETTERCHAT
+                if (Mode == RMC::GameMode::Together && RunConfig.PlayersPicks) {
+                    BetterChat::SendChatMessage("Poll winner has been vetoed! Picking 2nd place");
+                }
+#endif
+            }
         }
 
 #if DEPENDENCY_TWITCHBASE

@@ -92,6 +92,19 @@ namespace UI {
         SetItemText(text, width);
     }
 
+    void RightAlignButton(float buttonWidth, int buttonCount = 1) {
+        vec2 region = UI::GetContentRegionAvail();
+        vec2 pos = UI::GetCursorPos();
+        float itemSpacing = UI::GetStyleVarVec2(UI::StyleVar::ItemSpacing).x;
+        int spacingCount = buttonCount - 1;
+        float newPos = Math::Max(region.x - buttonWidth - (itemSpacing * spacingCount), 0.0);
+        UI::SetCursorPosX(pos.x + newPos);
+    }
+
+    void RightAlignButtons(float buttonsWidth, int buttonCount) {
+        RightAlignButton(buttonsWidth, buttonCount);
+    }
+
     // Buttons
 
     vec2 MeasureButton(const string &in label) {

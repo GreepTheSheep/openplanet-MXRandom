@@ -6,11 +6,14 @@ class PollPicksModalDialog : PicksModalDialog {
     bool m_tied;
     bool m_closing;
     int64 m_createdTime;
+    bool m_vetoed;
+    bool m_canVeto;
 
-    PollPicksModalDialog(array<MX::MapInfo@> maps, Poll@ poll) {
+    PollPicksModalDialog(array<MX::MapInfo@> maps, Poll@ poll, bool canVeto = false) {
         super(maps);
         m_size.y = 450 * PICKS_UI_SCALE;
         m_createdTime = Time::Stamp;
+        m_canVeto = canVeto;
 
         @m_picksPoll = poll;
         @RMC::currentPoll = this;
@@ -29,6 +32,10 @@ class PollPicksModalDialog : PicksModalDialog {
     bool get_HasStarted() override {
         return m_picksPoll.HasStarted;
     }
+
+    int get_VetoedMap() override {
+        return m_picksPoll.VetoedOption;
+    }
     
     bool ShouldStartPoll() {
         if (!PluginSettings::RMC_StartPollAutomatically) {
@@ -36,6 +43,10 @@ class PollPicksModalDialog : PicksModalDialog {
         }
         
         return Time::Stamp > m_createdTime + PluginSettings::RMC_PollStartWaitingTime;
+    }
+    
+    bool CanVetoMap() {
+        return m_canVeto;
     }
 
     vec2 get_VoteCountSize()   { return VOTE_COUNT_SIZE * PICKS_UI_SCALE * UI::GetScale(); }
@@ -54,6 +65,35 @@ class PollPicksModalDialog : PicksModalDialog {
             yield();
         }
 
+        SetPickedMap();
+
+        m_closing = true;
+        int64 stamp = Time::Stamp;
+
+        // wait 3 secs so the text can be read before closing the dialog
+        while (Time::Stamp < stamp + 3) {
+            yield();
+            
+            if (CanVetoMap() && m_vetoed) {
+                m_closing = false;
+                m_tied = false;
+                m_picksPoll.VetoPick(options.Find(picked));
+                @picked = null;
+                
+                sleep(3000);
+                SetPickedMap();
+
+                m_closing = true;
+                sleep(3000);
+
+                break;
+            }
+        }
+
+        HasPicked = true;
+    }
+
+    void SetPickedMap() {
         if (m_picksPoll.HasTied()) {
             m_tied = true;
             PickRandomWinner();
@@ -61,10 +101,6 @@ class PollPicksModalDialog : PicksModalDialog {
         } else {
             @picked = options[m_picksPoll.Winner];
         }
-
-        m_closing = true;
-        sleep(3000); // wait 3 secs so the text can be read before closing the dialog
-        HasPicked = true;
     }
 
     void RenderVoteCounts(vec2 cardSize) {
@@ -102,6 +138,8 @@ class PollPicksModalDialog : PicksModalDialog {
             }
         } else if (m_tied) {
             UI::CenteredText(Icons::AnimatedHourglass + " Poll is tied! Picking a random map...");
+        } else if (m_vetoed) {
+            UI::CenteredText(Icons::Gavel + " Winner vetoed! Picking 2nd place...");
         }
     }
 
@@ -115,6 +153,14 @@ class PollPicksModalDialog : PicksModalDialog {
             UI::CenteredText(tostring(m_picksPoll.TimeLeft / 1000) + " " + Pluralize("second", m_picksPoll.TimeLeft / 1000) + " left");
         } else {
             RenderBottomText();
+
+            if (m_closing && !m_vetoed && CanVetoMap()) {
+                UI::SameLine();
+                UI::RightAlignButton(UI::MeasureButton(Icons::Gavel + " Veto").x + Padding.x);
+                if (UI::RedButton(Icons::Gavel + " Veto")) {
+                    m_vetoed = true;
+                }
+            }
         }
     }
 

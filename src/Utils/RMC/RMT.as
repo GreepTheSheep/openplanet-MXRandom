@@ -200,6 +200,7 @@ class RMT : RMC {
         TimeLeft = TimeLimit;
         TotalTime = 0;
         FreeSkipsUsed = 0;
+        VetoesUsed = 0;
         playedMaps.RemoveRange(0, playedMaps.Length);
         @playerGotGoal = null;
         m_playerScores.RemoveRange(0, m_playerScores.Length);

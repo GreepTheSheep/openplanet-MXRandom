@@ -104,6 +104,14 @@ class PicksModalDialog : ModalDialog {
     bool get_HasStarted() {
         return true;
     }
+    
+    int get_VetoedMap() {
+        return -1;
+    }
+    
+    bool get_HasVetoedMap() {
+        return VetoedMap > -1;
+    }
 
     vec2  get_CardSize()    { return THUMBNAIL_SIZE * PICKS_UI_SCALE * UI::GetScale(); }
     vec2  get_PreviewSize() { return CardSize - vec2(0, CardSize.y * 0.8); }
@@ -170,7 +178,7 @@ class PicksModalDialog : ModalDialog {
     void RenderMapGrid() {
         for (uint i = 0; i < options.Length; i++) {
             UI::TableNextColumn();
-            RenderMapCard(options[i]);
+            RenderMapCard(options[i], int(i) == VetoedMap);
         }
     }
 
@@ -184,12 +192,28 @@ class PicksModalDialog : ModalDialog {
         UI::EndDisabled();
     }
 
-    void RenderMapCard(MX::MapInfo@ map) {
+    void RenderMapCard(MX::MapInfo@ map, bool vetoed = false) {
         vec2 pos = UI::GetCursorScreenPos();
         auto dl = UI::GetWindowDrawList();
 
         if (map.Thumbnail !is null && map.Thumbnail.m_texture !is null) {
             UI::Image(map.Thumbnail.m_texture, CardSize);
+
+            if (vetoed) {
+                dl.AddRectFilled(vec4(pos, CardSize), BG_BLACK);
+
+                UI::PushFontSize(120 * PICKS_UI_SCALE);
+
+                vec2 iconSize = UI::MeasureString(Icons::Ban);
+                vec2 iconPos = pos + ((vec2(CardSize.y) - iconSize) / 2);
+
+                UI::SetCursorScreenPos(iconPos);
+                UI::Text("\\$C00" + Icons::Ban);
+
+                UI::PopFontSize();
+
+                UI::SetCursorScreenPos(pos);
+            }
         } else {
             UI::Dummy(CardSize);
 
@@ -203,6 +227,10 @@ class PicksModalDialog : ModalDialog {
             vec2 textCardPos = (CardSize - messageSize) / 2;
             vec2 textPosition = pos + textCardPos;
             dl.AddText(textPosition, TEXT_GREY, message, null, TextSize, WrapSize);
+        }
+
+        if (vetoed) {
+            return;
         }
 
         if (UI::IsItemHovered()) {
