@@ -171,7 +171,7 @@ void Main() {
     }
 
     startnew(RMCLeaderAPI::FetchAccountId);
-#if TMNEXT && DEPENDENCY_BETTERCHAT
+#if DEPENDENCY_BETTERCHAT
     Chat::RegisterChatListener();
 #endif
 #endif
