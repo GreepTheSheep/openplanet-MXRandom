@@ -158,6 +158,7 @@ namespace PluginSettings {
             ExcludeMapTagsArr = {6, 10, 20, 39, 49};
 #endif
             CustomParams.RemoveAll();
+            g_settingsDirty = true;
         }
 
         UI::PaddedHeaderSeparator("Length");
@@ -314,6 +315,7 @@ namespace PluginSettings {
                 foreach (MX::MapTag@ tag : MX::m_mapTags) {
                     if (UI::Selectable(tag.Name, MapTagsArr.Find(tag.ID) >= 0)) {
                         ToggleMapTag(MapTagsArr, tag.ID);
+                        g_settingsDirty = true;
                     }
                 }
 
@@ -325,6 +327,7 @@ namespace PluginSettings {
                 foreach (MX::MapTag@ tag : MX::m_mapTags) {
                     if (UI::Selectable(tag.Name, ExcludeMapTagsArr.Find(tag.ID) >= 0)) {
                         ToggleMapTag(ExcludeMapTagsArr, tag.ID);
+                        g_settingsDirty = true;
                     }
                 }
 
@@ -384,9 +387,11 @@ namespace PluginSettings {
                 if (UI::Checkbox(tostring(envi).Replace("_", " "), inArray)) {
                     if (!inArray) {
                         EnvironmentsArr.InsertLast(envi);
+                        g_settingsDirty = true;
                     }
                 } else if (inArray) {
                     EnvironmentsArr.RemoveAt(EnvironmentsArr.Find(envi));
+                    g_settingsDirty = true;
                 }
 
                 UI::PopID();
@@ -397,6 +402,7 @@ namespace PluginSettings {
 
         if (!EnvironmentsArr.IsEmpty() && UI::ResetButton()) {
             EnvironmentsArr.RemoveRange(0, EnvironmentsArr.Length);
+            g_settingsDirty = true;
         }
 
         UI::SetItemText("Vehicles:", 250, inSameLine);
@@ -419,9 +425,11 @@ namespace PluginSettings {
                 if (UI::Checkbox(vehicleName, inArray)) {
                     if (!inArray) {
                         VehiclesArr.InsertLast(vehicleName);
+                        g_settingsDirty = true;
                     }
                 } else if (inArray) {
                     VehiclesArr.RemoveAt(VehiclesArr.Find(vehicleName));
+                    g_settingsDirty = true;
                 }
 
                 UI::PopID();
@@ -432,6 +440,7 @@ namespace PluginSettings {
 
         if (!VehiclesArr.IsEmpty() && UI::ResetButton()) {
             VehiclesArr.RemoveRange(0, VehiclesArr.Length);
+            g_settingsDirty = true;
         }
 
 #if TMNEXT
@@ -495,9 +504,11 @@ namespace PluginSettings {
                 if (UI::Checkbox(tostring(MX::Difficulties(i)), inArray)) {
                     if (!inArray) {
                         DifficultiesArray.InsertLast(MX::Difficulties(i));
+                        g_settingsDirty = true;
                     }
                 } else if (inArray) {
                     DifficultiesArray.RemoveAt(DifficultiesArray.Find(MX::Difficulties(i)));
+                    g_settingsDirty = true;
                 }
 
                 UI::PopID();
@@ -508,6 +519,7 @@ namespace PluginSettings {
 
         if (!DifficultiesArray.IsEmpty() && UI::ResetButton()) {
             DifficultiesArray.RemoveRange(0, DifficultiesArray.Length);
+            g_settingsDirty = true;
         }
 
 #if TMNEXT

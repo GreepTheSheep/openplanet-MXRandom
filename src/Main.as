@@ -130,7 +130,6 @@ bool ShouldLoadRandomMap() {
 }
 
 void OnDestroyed() {
-    PluginSettings::SaveSettings();
 #if TMNEXT && DEPENDENCY_BETTERCHAT
     Chat::UnregisterChatListener();
 #endif
@@ -140,7 +139,6 @@ void OnDestroyed() {
 }
 
 void OnDisabled() {
-    PluginSettings::SaveSettings();
 #if TMNEXT && DEPENDENCY_BETTERCHAT
     Chat::UnregisterChatListener();
 #endif
@@ -150,8 +148,21 @@ void OnDisabled() {
 #endif
 }
 
+bool g_settingsDirty = false;
+
+void SettingsLoop() {
+    while (true) {
+        sleep(2500);
+        
+        if (g_settingsDirty) {
+            PluginSettings::SaveSettings();
+            g_settingsDirty = false;
+        }
+    }
+}
 void Main() {
     PluginSettings::LoadSettings();
+    startnew(SettingsLoop);
 
 #if TMNEXT
     if (!HAS_PERMISSIONS) {

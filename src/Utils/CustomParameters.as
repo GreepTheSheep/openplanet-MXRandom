@@ -9,6 +9,7 @@ class CustomParameters {
 
     void RemoveAll() {
         m_parameters.RemoveRange(0, m_parameters.Length);
+        g_settingsDirty = true;
     }
 
     Json::Value@ ToJson() {
@@ -78,24 +79,32 @@ class CustomParameters {
         UI::PopFontSize();
 
         UI::Separator();
+        
+        bool changedParam = false;
+        bool changedValue = false;
 
         for (uint i = 0; i < m_parameters.Length; i++) {
             UI::SetNextItemWidth(wide ? 250 : 150);
-            m_parameters[i][0] = UI::InputText("##Parameter" + i, m_parameters[i][0]);
+            m_parameters[i][0] = UI::InputText("##Parameter" + i, m_parameters[i][0], changedParam);
 
             UI::SameLine();
             UI::CenterAlign();
 
             UI::SetNextItemWidth(wide ? 250 : 150);
-            m_parameters[i][1] = UI::InputText("##Value" + i, m_parameters[i][1]);
+            m_parameters[i][1] = UI::InputText("##Value" + i, m_parameters[i][1], changedValue);
 
             UI::SameLine();
 
             if (UI::RedButton(Icons::TrashO + "##" + i)) {
                 m_parameters.RemoveAt(i);
+                g_settingsDirty = true;
             }
 
             if (i < m_parameters.Length - 1) UI::NewLine();
+            
+            if (changedParam || changedValue) {
+                g_settingsDirty = true;
+            }
         }
 
         if (UI::GreenButton(Icons::Plus + " New parameter")) {
