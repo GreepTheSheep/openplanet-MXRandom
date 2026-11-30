@@ -424,7 +424,7 @@ namespace PluginSettings {
     
     void set_Vetoes(int i) {
         if (SelectedCategory == RMC::Category::Custom) {
-            _Vetoes = Math::Clamp(i, 1, 60);
+            _Vetoes = Math::Clamp(i, 0, 60);
         }
     }
 }
