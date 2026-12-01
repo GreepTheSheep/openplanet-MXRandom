@@ -153,11 +153,12 @@ class RMC {
             }
         }
 
+        @currentMap = MX::MapInfo(DataJson["recentlyPlayed"][0]);
+
         while (!TM::IsMapLoaded() || !TM::IsPlayerReady()) {
             yield();
         }
 
-        @currentMap = MX::MapInfo(DataJson["recentlyPlayed"][0]);
         playedMaps.InsertLast(currentMap);
         currentMap.TrackStats();
         StartTimer();
@@ -649,7 +650,7 @@ class RMC {
 
                 UI::SetItemTooltip("If returning to the map doesn't work, you can force switch instead.");
             }
-        } else if (!IsStarting) {
+        } else if (!IsStarting || (IsStarting && currentMap !is null && !TM::IsMapCorrect(currentMap.MapUid))) {
             UI::Separator();
 
             UI::BeginDisabled(TM::IsLoadingMap);
