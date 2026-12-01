@@ -356,16 +356,16 @@ class RunStatistics {
 
         GeneralStats.InsertLast({ "Total Attempts", tostring(TotalAttempts), "" });
 
-        if (MapAuthorsCounter.Length > 0) {
+        if (MapAuthorsCounter.Length > 0 && MapAuthorsCounter[0].Count > 1) {
             CounterValue@ mapper = MapAuthorsCounter[0];
-            GeneralStats.InsertLast({ "Most Frequent Mapper", mapper.Name, tostring(mapper.Count) + " " + Pluralize("map", mapper.Count) });
+            GeneralStats.InsertLast({ "Most Frequent Mapper", mapper.Name, tostring(mapper.Count) + " maps" });
         } else {
             GeneralStats.InsertLast({ "Most Frequent Mapper", "None", "" });
         }
 
-        if (MapTagsCounter.Length > 0) {
+        if (MapTagsCounter.Length > 0 && MapTagsCounter[0].Count > 1) {
             CounterValue@ tag = MapTagsCounter[0];
-            GeneralStats.InsertLast({ "Most Frequent Tag", tag.Name, tostring(tag.Count) + " " + Pluralize("map", tag.Count) });
+            GeneralStats.InsertLast({ "Most Frequent Tag", tag.Name, tostring(tag.Count) + " maps" });
         } else {
             GeneralStats.InsertLast({ "Most Frequent Tag", "None", "" });
         }
