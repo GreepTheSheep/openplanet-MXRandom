@@ -127,7 +127,7 @@ class RMC {
                 while (!UserEndedRun) {
                     MX::MapInfo@ map = MX::GetRandomMap(RunConfig.CustomSearchFilters);
 
-                    if (map !is null) {
+                    if (map !is null && mapPicks.Find(map) == -1) {
                         map.PrecacheThumbnail();
                         mapPicks.InsertLast(map);
 
@@ -967,6 +967,11 @@ class RMC {
                 }
 
                 if (RunConfig.MapPicks) {
+                    if (mapPicks.Find(map) > -1) {
+                        sleep(1000);
+                        continue;
+                    }
+
                     map.PrecacheThumbnail();
                     mapPicks.InsertLast(map);
                     Log::Trace("[PreloadNextMap] Added " + map.toString() + " to preloaded map picks");

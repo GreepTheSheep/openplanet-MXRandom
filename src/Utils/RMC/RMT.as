@@ -119,6 +119,11 @@ class RMT : RMC {
 
             if (map !is null) {
                 if (RunConfig.MapPicks) {
+                    if (mapPicks.Find(map) > -1) {
+                        sleep(1000);
+                        continue;
+                    }
+
                     map.PrecacheThumbnail();
                     mapPicks.InsertLast(map);
 
