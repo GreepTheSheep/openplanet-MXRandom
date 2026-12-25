@@ -1112,7 +1112,6 @@ class RMC {
         @currentMap = nextMap;
         playedMaps.InsertLast(currentMap);
         startnew(CoroutineFunc(PreloadNextMap));
-        currentMap.TrackStats();
 
         Log::Trace("[SwitchMap] Waiting for map to be loaded.");
 
@@ -1128,6 +1127,8 @@ class RMC {
         TimeSpentMap = 0;
         PBOnMap = -1;
         IsMapInvalidated = false;
+
+        currentMap.TrackStats();
 
         Log::Trace("[SwitchMap] Waiting for player to be ready.");
 

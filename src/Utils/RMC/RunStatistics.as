@@ -162,8 +162,8 @@ class RunStatistics {
                     int timeLeft = map.TimerStart - map.TimeSpent;
 
                     // Only close call if there were 2 mins or fewer remaining
-                    if (timeLeft <= 2 * 60 * 1000) {
-                        if (ClosestCall is null || timeLeft < ClosestCall.TimerStart - ClosestCall.TimeSpent) {
+                    if (timeleft > 0 && timeLeft <= 2 * 60 * 1000) {
+                        if (ClosestCall is null || timeLeft < (ClosestCall.TimerStart - ClosestCall.TimeSpent)) {
                             @ClosestCall = map;
                         }
                     }

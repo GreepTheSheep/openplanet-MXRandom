@@ -235,7 +235,11 @@ namespace MX {
         void TrackStats() {
             Log::Trace("Started tracking stats for " + this.toString());
 
-            TimerStart = RMC::currentRun.TimeLeft;
+            // if TimeStart > 0, it means it's a resumed run with time already on it
+            if (TimerStart <= 0) {
+                TimerStart = RMC::currentRun.TimeLeft;
+            }
+
             startnew(CoroutineFunc(AttemptsLoop));
         }
 
