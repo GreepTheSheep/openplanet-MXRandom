@@ -841,10 +841,12 @@ class RMC {
                     if (PluginSettings::RMC_ExitMapOnEndTime) {
                         app.BackToMainMenu();
                     }
+#if MP4
                 } else if (PluginSettings::RMC_PauseWhenMenuOpen && TM::IsPauseMenuDisplayed()) {
                     Log::Info("Pause menu opened, paused timer!", true);
                     IsPaused = true;
                     UnpauseOnExit = true;
+#endif
                 } else {
                     int delta = Time::Now - lastUpdate;
                     TimeLeft -= delta;

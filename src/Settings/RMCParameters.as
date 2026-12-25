@@ -69,8 +69,10 @@ namespace PluginSettings {
     [Setting hidden]
     bool RMC_RUN_AUTOSAVE = true;
 
+#if MP4
     [Setting hidden]
     bool RMC_PauseWhenMenuOpen = true;
+#endif
 
     [Setting hidden]
     bool RMC_SkipPrepatch = false;
@@ -130,7 +132,9 @@ namespace PluginSettings {
                 RMC_AutoSwitch = true;
                 RMC_ExitMapOnEndTime = false;
                 RMC_RUN_AUTOSAVE = true;
+#if MP4
                 RMC_PauseWhenMenuOpen = true;
+#endif
                 RMC_ConfirmReset = false;
 #if TMNEXT
                 RMC_SkipPrepatch = false;
@@ -151,7 +155,9 @@ namespace PluginSettings {
             RMC_AutoSwitch = UI::Checkbox("Automatically switch map after getting the " + tostring(GoalMedal) + " medal", RMC_AutoSwitch);
             RMC_ExitMapOnEndTime = UI::Checkbox("Exit the map when the timer is up", RMC_ExitMapOnEndTime);
             RMC_RUN_AUTOSAVE = UI::Checkbox("Automatically save the current run after stopping it", RMC_RUN_AUTOSAVE);
+#if MP4
             RMC_PauseWhenMenuOpen = UI::Checkbox("Pause timer when the pause menu is open", RMC_PauseWhenMenuOpen);
+#endif
             RMC_ConfirmReset = UI::Checkbox("Display confirm dialog when resetting the current run", RMC_ConfirmReset);
 
 #if TMNEXT
